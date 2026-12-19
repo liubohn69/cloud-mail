@@ -1,1 +1,63 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "cloud-mail2",
+  "main": "src/index.ts",              // ← 按你仓库实际入口改
+  "compatibility_date": "2025-06-04",
+  "compatibility_flags": [],
+
+  // 前端静态资源
+  "assets": {
+    "directory": "./dist",             // ← 按你仓库实际构建输出目录改
+    "binding": "assets"
+  },
+
+  // D1 数据库
+  "d1_databases": [
+    {
+      "binding": "db",
+      "database_name": "cloudmail2",
+      "database_id": "4ae4504c-c346-4504-9f08-3006a6c871a3"
+    }
+  ],
+
+  // KV 命名空间
+  "kv_namespaces": [
+    {
+      "binding": "kv",
+      "id": "7de6e267e8874f0681167511cdf9e0d7"
+    }
+  ],
+
+  // Durable Object（WebSocket 推送）
+  "durable_objects": {
+    "bindings": [
+      { "name": "ws", "class_name": "MailHub" }
+    ]
+  },
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["MailHub"] }
+  ],
+
+  // Workers AI
+  "ai": { "binding": "ai" },
+
+  // 收信 / 转发
+  "send_email": [
+    { "name": "forward" }
+  ],
+
+  // 普通变量
+  "vars": {
+    "admin": "admin@lbmail.nyc.mn",
+    "domain": ["lbmail.nyc.mn"],
+    "jwt_secret": "342ec3f1686a"
+  },
+
+  // 定时任务（每小时清理/拉取）
+  "triggers": {
+    "crons": ["0 * * * *"]
+  },
+
+  "observability": { "enabled": true }
+}
 
