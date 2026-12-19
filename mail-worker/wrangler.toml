@@ -1,59 +1,62 @@
-name = "cloud-mail"
-main = "src/index.js"
-compatibility_date = "2025-06-04"
-keep_vars = true
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "cloud-mail2",
+  "main": "src/index.ts",              // ← 按你仓库实际入口改
+  "compatibility_date": "2025-06-04",
+  "compatibility_flags": [],
 
-[observability]
-enabled = true
+  // 前端静态资源
+  "assets": {
+    "directory": "./dist",             // ← 按你仓库实际构建输出目录改
+    "binding": "assets"
+  },
 
-#[[d1_databases]]
-#binding = "db"			# D1 binding name; do not change
-#database_name = ""		# D1 database name
-#database_id = ""		# D1 database id
+  // D1 数据库
+  "d1_databases": [
+    {
+      "binding": "db",
+      "database_name": "cloudmail2",
+      "database_id": "4ae4504c-c346-4504-9f08-3006a6c871a3"
+    }
+  ],
 
-#[[kv_namespaces]]
-#binding = "kv"			# KV binding name; do not change
-#id = ""					# KV namespace id
+  // KV 命名空间
+  "kv_namespaces": [
+    {
+      "binding": "kv",
+      "id": "7de6e267e8874f0681167511cdf9e0d7"
+    }
+  ],
 
-#[[r2_buckets]]
-#binding = "r2"			# R2 binding name; do not change
-#bucket_name = ""		# R2 bucket name
+  // Durable Object（WebSocket 推送）
+  "durable_objects": {
+    "bindings": [
+      { "name": "ws", "class_name": "MailHub" }
+    ]
+  },
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["MailHub"] }
+  ],
 
-#[[send_email]]
-#name = "email"			# Cloudflare Email Sending; used first if configured
+  // Workers AI
+  "ai": { "binding": "ai" },
 
-[[send_email]]
-name = "forward"		# Forward in-app mail to other verified addresses; not limited to one address
+  // 收信 / 转发
+  "send_email": [
+    { "name": "forward" }
+  ],
 
-[ai]
-binding = "ai"
+  // 普通变量
+  "vars": {
+    "admin": "admin@lbmail.nyc.mn",
+    "domain": ["lbmail.nyc.mn"],
+    "jwt_secret": "342ec3f1686a"
+  },
 
-[assets]
-binding = "assets"		# Assets binding name; do not change
-directory = "./dist"	# Built Vue assets directory, default dist
-not_found_handling = "single-page-application"
-run_worker_first = [ "/api/*", "/oss/*", "/static/*", "/attachments/*", "/proxy", "/realtime" ]
+  // 定时任务（每小时清理/拉取）
+  "triggers": {
+    "crons": ["0 * * * *"]
+  },
 
-[triggers]
-crons = ["0 * * * *"]	# Hourly cron; resetDaySendCount only runs at UTC 0
-
-[[durable_objects.bindings]]
-name = "ws"
-class_name = "MailHub"
-
-[[migrations]]
-tag = "v1"
-new_sqlite_classes = ["MailHub"]
-
-
-[vars]
-#ai_model = ""			# AI model; defaults to @cf/meta/llama-3.1-8b-instruct-fast
-#analysis_cache = false			# Enable analytics cache
-#orm_log = false			# SQL logging
-#domain = []				# Mail domains; multiple allowed, e.g. ["example1.com","example2.com"]
-#admin = ""					# Admin email, e.g. admin@example.com
-#password = ""				# Admin password; used on init if the admin user does not exist
-#jwt_secret = ""			# JWT secret; any random string
-
-[build]
-command = "pnpm --prefix ../mail-vue install && pnpm --prefix ../mail-vue run build"
+  "observability": { "enabled": true }
+}
